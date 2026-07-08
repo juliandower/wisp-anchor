@@ -1,4 +1,4 @@
-declare module 'roughjs/bundled/rough.esm.js' {
+declare module 'roughjs/bundled/rough.cjs.js' {
 	import rough from 'roughjs/bin/rough';
 
 	export default rough;

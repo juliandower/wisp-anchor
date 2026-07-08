@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { drag, pointer, select, zoom } from 'd3';
-	import rough from 'roughjs/bundled/rough.esm.js';
+	import rough from 'roughjs/bundled/rough.cjs.js';
 	import { untrack } from 'svelte';
 	import { createGraphSimulation, type GraphSimulationController } from '$lib/graph/render';
 	import {
