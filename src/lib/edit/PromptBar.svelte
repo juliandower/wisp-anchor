@@ -1,0 +1,208 @@
+<script lang="ts">
+	import { Download, FileJson, Play, RotateCcw, WandSparkles } from '@lucide/svelte';
+	import type { ProviderChoice } from '$lib/graph/types';
+
+	type Props = {
+		busy: boolean;
+		canUndo: boolean;
+		provider: ProviderChoice;
+		status: string;
+		onCommand: (command: string) => void;
+		onExtract: () => void;
+		onUndo: () => void;
+		onExportJson: () => void;
+		onExportSvg: () => void;
+		onProviderChange: (provider: ProviderChoice) => void;
+	};
+
+	let {
+		busy,
+		canUndo,
+		provider,
+		status,
+		onCommand,
+		onExtract,
+		onUndo,
+		onExportJson,
+		onExportSvg,
+		onProviderChange
+	}: Props = $props();
+
+	let command = $state('');
+
+	const canApply = $derived(command.trim().length > 0 && !busy);
+	const preview = $derived.by(() => {
+		const value = command.trim();
+		if (!value) return 'ready';
+		if (/^merge\s+.+\s+(and|with)\s+.+/i.test(value)) return 'merge';
+		if (/^make\s+.+\s+central$/i.test(value)) return 'centrality';
+		if (/^connect\s+.+\s+to\s+.+/i.test(value)) return 'edge';
+		if (/^rename\s+.+\s+to\s+.+/i.test(value)) return 'rename';
+		return 'edit';
+	});
+
+	function submit() {
+		if (!canApply) return;
+		onCommand(command);
+		command = '';
+	}
+</script>
+
+<section class="prompt-bar" aria-label="Graph controls">
+	<form class="command" onsubmit={(event) => (event.preventDefault(), submit())}>
+		<div class="command-copy">
+			<span>{preview}</span>
+			<input
+				bind:value={command}
+				placeholder="merge fear and anxiety"
+				aria-label="Graph edit command"
+				disabled={busy}
+			/>
+		</div>
+		<button type="submit" disabled={!canApply} title="Apply command" aria-label="Apply command">
+			<WandSparkles size={17} />
+		</button>
+	</form>
+
+	<div class="actions">
+		<button
+			type="button"
+			onclick={onExtract}
+			disabled={busy}
+			title="Extract graph"
+			aria-label="Extract graph"
+		>
+			<Play size={17} />
+		</button>
+		<button
+			type="button"
+			onclick={onUndo}
+			disabled={!canUndo || busy}
+			title="Undo"
+			aria-label="Undo"
+		>
+			<RotateCcw size={17} />
+		</button>
+		<button type="button" onclick={onExportJson} title="Export JSON" aria-label="Export JSON">
+			<FileJson size={17} />
+		</button>
+		<button type="button" onclick={onExportSvg} title="Export SVG" aria-label="Export SVG">
+			<Download size={17} />
+		</button>
+		<select
+			aria-label="LLM provider"
+			value={provider}
+			disabled={busy}
+			onchange={(event) => onProviderChange(event.currentTarget.value as ProviderChoice)}
+		>
+			<option value="auto">auto</option>
+			<option value="openrouter">OpenRouter</option>
+			<option value="ollama">Ollama</option>
+			<option value="mock">mock</option>
+		</select>
+	</div>
+
+	<p class="status">{status}</p>
+</section>
+
+<style>
+	.prompt-bar {
+		display: grid;
+		grid-template-columns: minmax(260px, 1fr) auto minmax(140px, 0.24fr);
+		gap: 10px;
+		align-items: center;
+		padding: 10px;
+		border-top: 1px solid #dce4ec;
+		background: #f8faf8;
+	}
+
+	.command,
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.command-copy {
+		display: grid;
+		grid-template-columns: 86px minmax(0, 1fr);
+		align-items: center;
+		width: 100%;
+		border: 1px solid #cbd5e1;
+		background: #ffffff;
+	}
+
+	.command-copy span {
+		padding: 0 10px;
+		color: #64748b;
+		font-size: 11px;
+		font-weight: 760;
+		letter-spacing: 0;
+		text-transform: uppercase;
+	}
+
+	input,
+	select {
+		min-width: 0;
+		border: 0;
+		background: transparent;
+		color: #172033;
+		font: inherit;
+		outline: none;
+	}
+
+	input {
+		height: 38px;
+		padding: 0 10px;
+		border-left: 1px solid #e2e8f0;
+	}
+
+	select {
+		height: 40px;
+		padding: 0 8px;
+		border: 1px solid #cbd5e1;
+		background: #ffffff;
+	}
+
+	button {
+		display: inline-grid;
+		width: 40px;
+		height: 40px;
+		place-items: center;
+		border: 1px solid #cbd5e1;
+		background: #ffffff;
+		color: #172033;
+	}
+
+	button:hover:not(:disabled) {
+		border-color: #0f766e;
+		color: #0f766e;
+	}
+
+	button:disabled,
+	input:disabled,
+	select:disabled {
+		cursor: not-allowed;
+		opacity: 0.45;
+	}
+
+	.status {
+		margin: 0;
+		overflow: hidden;
+		color: #64748b;
+		font-size: 12px;
+		font-weight: 650;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	@media (max-width: 860px) {
+		.prompt-bar {
+			grid-template-columns: 1fr;
+		}
+
+		.actions {
+			flex-wrap: wrap;
+		}
+	}
+</style>
