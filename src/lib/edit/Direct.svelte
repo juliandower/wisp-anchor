@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { drag, pointer, select, zoom } from 'd3';
-	import rough from 'roughjs/bin/rough';
+	import rough from 'roughjs/bundled/rough.esm.js';
 	import { untrack } from 'svelte';
 	import { createGraphSimulation, type GraphSimulationController } from '$lib/graph/render';
 	import {
@@ -174,7 +174,7 @@
 			if (!svg) return;
 
 			shape?.remove();
-			shape = rough.svg(svg).circle(0, 0, next.radius * 2, {
+			const nextShape = rough.svg(svg).circle(0, 0, next.radius * 2, {
 				fill: next.fill,
 				fillStyle: 'solid',
 				roughness: next.roughness,
@@ -183,6 +183,7 @@
 				strokeWidth: next.selected ? 3.2 : 1.8,
 				seed: stableSeed(next.id)
 			});
+			shape = nextShape;
 			shape.setAttribute('opacity', String(next.opacity));
 			shape.setAttribute('pointer-events', 'none');
 			element.prepend(shape);
