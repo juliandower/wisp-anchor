@@ -7,9 +7,9 @@ export const canvasSize = {
 
 export const forceParameters = {
 	centerStrength: 0.08,
-	chargeStrength: -620,
-	collisionPadding: 12,
-	linkBaseDistance: 112,
+	chargeStrength: -780,
+	collisionPadding: 22,
+	linkBaseDistance: 136,
 	linkStrength: 0.42,
 	xStrength: 0.025,
 	yStrength: 0.022
@@ -28,16 +28,18 @@ export const nodePalette: Record<NodeType, { fill: string; stroke: string }> = {
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
-export function nodeRadius(node: Pick<GraphNode, 'importance'>) {
-	return 18 + clamp(node.importance, 1, 10) * 3.8;
+export function nodeRadius(node: Pick<GraphNode, 'importance' | 'label'>) {
+	const importanceRadius = 20 + clamp(node.importance, 1, 10) * 3.8;
+	const labelRadius = 34 + Math.min(34, Math.max(0, node.label.length - 10) * 1.15);
+	return Math.round(Math.max(importanceRadius, labelRadius));
 }
 
-export function nodeOpacity(node: Pick<GraphNode, 'confidence'>) {
-	return 0.42 + clamp(node.confidence, 0, 1) * 0.58;
+export function nodeOpacity() {
+	return 0.96;
 }
 
-export function nodeRoughness(node: Pick<GraphNode, 'confidence'>) {
-	return 0.75 + (1 - clamp(node.confidence, 0, 1)) * 2.8;
+export function nodeRoughness() {
+	return 1.08;
 }
 
 export function nodeStroke(node: Pick<GraphNode, 'type'>) {

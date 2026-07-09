@@ -32,6 +32,14 @@
 		selected: boolean;
 	};
 
+	type NodeLabelLayout = {
+		lines: string[];
+		fontSize: number;
+		lineHeight: number;
+		y: number;
+		metaY: number;
+	};
+
 	let { graph, selectedId, onSelect = () => {}, onNodeMoved = () => {} }: Props = $props();
 
 	let svgElement: SVGSVGElement | null = $state(null);
@@ -50,18 +58,22 @@
 	// and useEffect for the D3 lifecycle. Svelte 5 lets those intentions stay separate.
 	const renderedNodes = $derived.by(() => {
 		track(tick);
-		return graph.nodes.map((node) => ({
-			node,
-			x: node.x ?? canvasSize.width / 2,
-			y: node.y ?? canvasSize.height / 2,
-			radius: nodeRadius(node),
-			fill: nodeFill(node),
-			stroke: nodeStroke(node),
-			roughness: nodeRoughness(node),
-			opacity: nodeOpacity(node),
-			selected: selectedId === node.id,
-			label: truncateLabel(node.label)
-		}));
+		return graph.nodes.map((node) => {
+			const radius = nodeRadius(node);
+
+			return {
+				node,
+				x: node.x ?? canvasSize.width / 2,
+				y: node.y ?? canvasSize.height / 2,
+				radius,
+				fill: nodeFill(node),
+				stroke: nodeStroke(node),
+				roughness: nodeRoughness(),
+				opacity: nodeOpacity(),
+				selected: selectedId === node.id,
+				label: layoutNodeLabel(node.label, radius)
+			};
+		});
 	});
 
 	const renderedEdges = $derived.by(() => {
@@ -204,13 +216,85 @@
 	}
 
 	function truncateLabel(value: string, max = 24) {
-		return value.length > max ? `${value.slice(0, max - 1)}...` : value;
+		if (value.length <= max) return value;
+		if (max <= 3) return value.slice(0, max);
+		return `${value.slice(0, max - 3).trimEnd()}...`;
 	}
 
-	function edgeMidpoint(edge: { source: GraphNode; target: GraphNode }) {
+	function layoutNodeLabel(value: string, radius: number): NodeLabelLayout {
+		const fontSize = radius >= 58 ? 13 : radius >= 48 ? 12.5 : 12;
+		const maxChars = Math.max(8, Math.floor((radius * 1.62) / (fontSize * 0.54)));
+		const maxLines = radius >= 46 ? 3 : 2;
+		const lines = wrapText(value, maxChars, maxLines);
+		const lineHeight = fontSize + 3;
+		const labelHeight = (lines.length - 1) * lineHeight;
+		const metaGap = lines.length > 2 ? 15 : 17;
+		const y = -((labelHeight + metaGap) / 2) + 2;
+
 		return {
-			x: ((edge.source.x ?? canvasSize.width / 2) + (edge.target.x ?? canvasSize.width / 2)) / 2,
-			y: ((edge.source.y ?? canvasSize.height / 2) + (edge.target.y ?? canvasSize.height / 2)) / 2
+			lines,
+			fontSize,
+			lineHeight,
+			y,
+			metaY: y + labelHeight + metaGap
+		};
+	}
+
+	function wrapText(value: string, maxChars: number, maxLines: number) {
+		const words = value.trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
+		const lines: string[] = [];
+		let current = '';
+
+		for (const word of words) {
+			const safeWord = word.length > maxChars ? truncateLabel(word, maxChars) : word;
+			const next = current ? `${current} ${safeWord}` : safeWord;
+
+			if (next.length <= maxChars) {
+				current = next;
+				continue;
+			}
+
+			if (current) lines.push(current);
+			current = safeWord;
+		}
+
+		if (current) lines.push(current);
+		if (!lines.length) lines.push('Untitled');
+		if (lines.length <= maxLines) return lines;
+
+		const visible = lines.slice(0, maxLines);
+		visible[maxLines - 1] = truncateLabel(lines.slice(maxLines - 1).join(' '), maxChars);
+		return visible;
+	}
+
+	function edgeGeometry(edge: { source: GraphNode; target: GraphNode }) {
+		const sourceX = edge.source.x ?? canvasSize.width / 2;
+		const sourceY = edge.source.y ?? canvasSize.height / 2;
+		const targetX = edge.target.x ?? canvasSize.width / 2;
+		const targetY = edge.target.y ?? canvasSize.height / 2;
+		const dx = targetX - sourceX;
+		const dy = targetY - sourceY;
+		const distance = Math.hypot(dx, dy) || 1;
+		const unitX = dx / distance;
+		const unitY = dy / distance;
+		const maxInset = Math.max(0, distance / 2 - 6);
+		const sourceInset = Math.min(nodeRadius(edge.source) + 10, maxInset);
+		const targetInset = Math.min(nodeRadius(edge.target) + 10, maxInset);
+		const x1 = sourceX + unitX * sourceInset;
+		const y1 = sourceY + unitY * sourceInset;
+		const x2 = targetX - unitX * targetInset;
+		const y2 = targetY - unitY * targetInset;
+		const normalX = -unitY;
+		const normalY = unitX;
+		const labelOffset = 17;
+
+		return {
+			x1,
+			y1,
+			x2,
+			y2,
+			labelX: (x1 + x2) / 2 + normalX * labelOffset,
+			labelY: (y1 + y2) / 2 + normalY * labelOffset
 		};
 	}
 </script>
@@ -248,18 +332,18 @@
 	<g bind:this={viewportElement} transform={viewportTransform}>
 		<g class="edges">
 			{#each renderedEdges as item (item.edge.id)}
+				{@const geometry = edgeGeometry(item)}
 				<line
-					x1={item.source.x ?? canvasSize.width / 2}
-					y1={item.source.y ?? canvasSize.height / 2}
-					x2={item.target.x ?? canvasSize.width / 2}
-					y2={item.target.y ?? canvasSize.height / 2}
+					x1={geometry.x1}
+					y1={geometry.y1}
+					x2={geometry.x2}
+					y2={geometry.y2}
 					stroke="#334155"
 					stroke-linecap="round"
 					stroke-width={item.width}
 					opacity={item.opacity}
 				/>
-				{@const midpoint = edgeMidpoint(item)}
-				<text x={midpoint.x} y={midpoint.y - 8} class="edge-label" text-anchor="middle">
+				<text x={geometry.labelX} y={geometry.labelY} class="edge-label" text-anchor="middle">
 					{item.label}
 				</text>
 			{/each}
@@ -295,10 +379,20 @@
 						onSelect(item.node.id);
 					}}
 				>
+					<title>{item.node.label}</title>
 					<circle r={item.radius + 12} fill="transparent" />
-					<text class="node-label" y="-3" text-anchor="middle">{item.label}</text>
-					<text class="node-meta" y="15" text-anchor="middle">
-						{item.node.type} / {Math.round(item.node.confidence * 100)}%
+					<text
+						class="node-label"
+						y={item.label.y}
+						font-size={item.label.fontSize}
+						text-anchor="middle"
+					>
+						{#each item.label.lines as line, index (`${index}-${line}`)}
+							<tspan x="0" dy={index === 0 ? 0 : item.label.lineHeight}>{line}</tspan>
+						{/each}
+					</text>
+					<text class="node-meta" y={item.label.metaY} text-anchor="middle">
+						{item.node.type}
 					</text>
 				</g>
 			{/each}
@@ -327,14 +421,17 @@
 
 	.node-label {
 		fill: #172033;
-		font-size: 15px;
 		font-weight: 740;
+		paint-order: stroke;
 		pointer-events: none;
+		stroke: rgb(251 252 248 / 0.72);
+		stroke-linejoin: round;
+		stroke-width: 3px;
 	}
 
 	.node-meta {
 		fill: #607086;
-		font-size: 10px;
+		font-size: 9.5px;
 		font-weight: 650;
 		letter-spacing: 0;
 		text-transform: uppercase;

@@ -11,8 +11,7 @@ Schema:
       "id": "kebab-case-id",
       "label": "human readable label",
       "type": "idea | feeling | task | risk | person | place | question | constraint",
-      "importance": 1-10,
-      "confidence": 0-1
+      "importance": 1-10
     }
   ],
   "edges": [
@@ -27,7 +26,6 @@ Schema:
 
 Rules:
 - 5 to 12 nodes is ideal.
-- Use confidence to mark how explicitly the transcript supports a node.
 - Use importance for centrality in the speaker's thought, not for moral importance.
 - Include tensions, deadlines, fears, dependencies, and desired next moves when present.`;
 

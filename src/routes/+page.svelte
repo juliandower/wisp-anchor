@@ -3,6 +3,7 @@
 	import Direct from '$lib/edit/Direct.svelte';
 	import PromptBar from '$lib/edit/PromptBar.svelte';
 	import Speech from '$lib/transcribe/Speech.svelte';
+	import { untrack } from 'svelte';
 	import {
 		applyCommand,
 		cloneGraph,
@@ -29,23 +30,22 @@
 	const selectedNode = $derived(graph.nodes.find((node) => node.id === selectedId) ?? null);
 	const graphStats = $derived({
 		nodes: graph.nodes.length,
-		edges: graph.edges.length,
-		confidence:
-			graph.nodes.length === 0
-				? 0
-				: graph.nodes.reduce((total, node) => total + node.confidence, 0) / graph.nodes.length
+		edges: graph.edges.length
 	});
 
 	// React would need a persistence useEffect and careful dependency hygiene here.
 	// With runes, the localStorage side effect can follow the graph state directly.
 	$effect(() => {
-		if (!browser) return;
+		if (!browser || hydrated) return;
 		const saved = localStorage.getItem(storageKey);
 		if (saved) {
 			try {
-				replaceGraph(graph, normalizeGraph(JSON.parse(saved) as GraphState));
-				sourceText = graph.transcript;
-				status = 'restored';
+				const savedGraph = normalizeGraph(JSON.parse(saved) as GraphState);
+				untrack(() => {
+					replaceGraph(graph, savedGraph);
+					sourceText = savedGraph.transcript;
+					status = 'restored';
+				});
 			} catch {
 				status = 'ready';
 			}
@@ -183,7 +183,6 @@
 		<div class="metrics" aria-label="Graph metrics">
 			<span>{graphStats.nodes} nodes</span>
 			<span>{graphStats.edges} edges</span>
-			<span>{Math.round(graphStats.confidence * 100)}% confidence</span>
 		</div>
 	</header>
 
@@ -211,10 +210,6 @@
 						<div>
 							<dt>importance</dt>
 							<dd>{selectedNode.importance}/10</dd>
-						</div>
-						<div>
-							<dt>confidence</dt>
-							<dd>{Math.round(selectedNode.confidence * 100)}%</dd>
 						</div>
 					</dl>
 				{:else}
