@@ -147,7 +147,7 @@
 		align-items: center;
 		gap: 8px;
 		min-width: 0;
-		color: #64748b;
+		color: #607086;
 		font-size: 12px;
 		font-weight: 700;
 	}
@@ -157,14 +157,21 @@
 		width: 38px;
 		height: 38px;
 		place-items: center;
-		border: 1px solid #cbd5e1;
+		border: 1px solid #d6dee8;
+		border-radius: 8px;
 		background: #ffffff;
-		color: #172033;
+		color: #162033;
+		box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+		transition:
+			border-color 140ms ease,
+			background 140ms ease,
+			color 140ms ease;
 	}
 
 	.speech[data-active='true'] button {
-		border-color: #e11d48;
-		color: #e11d48;
+		border-color: #be123c;
+		background: #fff1f2;
+		color: #be123c;
 	}
 
 	span {

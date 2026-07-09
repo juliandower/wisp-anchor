@@ -66,6 +66,7 @@
 
 	<div class="actions">
 		<button
+			class="extract-button"
 			type="button"
 			onclick={onExtract}
 			disabled={busy}
@@ -109,11 +110,12 @@
 	.prompt-bar {
 		display: grid;
 		grid-template-columns: minmax(260px, 1fr) auto minmax(140px, 0.24fr);
-		gap: 10px;
+		gap: 12px;
 		align-items: center;
-		padding: 10px;
-		border-top: 1px solid #dce4ec;
-		background: #f8faf8;
+		padding: 11px 16px 12px;
+		border-top: 1px solid #d6dee8;
+		background: rgb(253 254 250 / 0.97);
+		box-shadow: 0 -8px 24px rgb(15 23 42 / 0.05);
 	}
 
 	.command,
@@ -128,13 +130,16 @@
 		grid-template-columns: 86px minmax(0, 1fr);
 		align-items: center;
 		width: 100%;
-		border: 1px solid #cbd5e1;
+		overflow: hidden;
+		border: 1px solid #d6dee8;
+		border-radius: 8px;
 		background: #ffffff;
+		box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
 	}
 
 	.command-copy span {
 		padding: 0 10px;
-		color: #64748b;
+		color: #607086;
 		font-size: 11px;
 		font-weight: 760;
 		letter-spacing: 0;
@@ -146,7 +151,7 @@
 		min-width: 0;
 		border: 0;
 		background: transparent;
-		color: #172033;
+		color: #162033;
 		font: inherit;
 		outline: none;
 	}
@@ -159,9 +164,11 @@
 
 	select {
 		height: 40px;
-		padding: 0 8px;
-		border: 1px solid #cbd5e1;
+		padding: 0 28px 0 10px;
+		border: 1px solid #d6dee8;
+		border-radius: 8px;
 		background: #ffffff;
+		box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
 	}
 
 	button {
@@ -169,14 +176,34 @@
 		width: 40px;
 		height: 40px;
 		place-items: center;
-		border: 1px solid #cbd5e1;
+		border: 1px solid #d6dee8;
+		border-radius: 8px;
 		background: #ffffff;
-		color: #172033;
+		color: #162033;
+		box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+		transition:
+			border-color 140ms ease,
+			background 140ms ease,
+			color 140ms ease,
+			transform 140ms ease;
 	}
 
 	button:hover:not(:disabled) {
 		border-color: #0f766e;
 		color: #0f766e;
+		transform: translateY(-1px);
+	}
+
+	.extract-button {
+		border-color: #115e59;
+		background: #115e59;
+		color: #ffffff;
+	}
+
+	.extract-button:hover:not(:disabled) {
+		border-color: #0f766e;
+		background: #0f766e;
+		color: #ffffff;
 	}
 
 	button:disabled,
@@ -189,11 +216,12 @@
 	.status {
 		margin: 0;
 		overflow: hidden;
-		color: #64748b;
+		color: #607086;
 		font-size: 12px;
 		font-weight: 650;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+		padding: 0 2px;
 	}
 
 	@media (max-width: 860px) {

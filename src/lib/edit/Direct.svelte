@@ -309,10 +309,10 @@
 >
 	<defs>
 		<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-			<path d="M 32 0 L 0 0 0 32" fill="none" stroke="#d7dee8" stroke-width="1" opacity="0.42" />
+			<path d="M 32 0 L 0 0 0 32" fill="none" stroke="#d8e1e6" stroke-width="1" opacity="0.46" />
 		</pattern>
 	</defs>
-	<rect width={canvasSize.width} height={canvasSize.height} fill="#fbfcf8" />
+	<rect width={canvasSize.width} height={canvasSize.height} fill="#fffef8" />
 	<rect
 		class="background-hit"
 		width={canvasSize.width}
@@ -338,7 +338,7 @@
 					y1={geometry.y1}
 					x2={geometry.x2}
 					y2={geometry.y2}
-					stroke="#334155"
+					stroke="#405166"
 					stroke-linecap="round"
 					stroke-width={item.width}
 					opacity={item.opacity}
@@ -405,9 +405,13 @@
 		width: 100%;
 		height: 100%;
 		min-height: 520px;
-		border: 1px solid #d9e2ec;
-		background: #fbfcf8;
+		border: 0;
+		background: #fffef8;
 		touch-action: none;
+	}
+
+	.background-hit {
+		cursor: default;
 	}
 
 	.node {
@@ -420,13 +424,17 @@
 	}
 
 	.node-label {
-		fill: #172033;
+		fill: #162033;
 		font-weight: 740;
 		paint-order: stroke;
 		pointer-events: none;
-		stroke: rgb(251 252 248 / 0.72);
+		stroke: rgb(255 254 248 / 0.76);
 		stroke-linejoin: round;
 		stroke-width: 3px;
+	}
+
+	.node.selected .node-label {
+		fill: #0f3f3b;
 	}
 
 	.node-meta {
@@ -444,7 +452,7 @@
 		font-weight: 650;
 		letter-spacing: 0;
 		paint-order: stroke;
-		stroke: #fbfcf8;
+		stroke: #fffef8;
 		stroke-width: 5px;
 		pointer-events: none;
 	}

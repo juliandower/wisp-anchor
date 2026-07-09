@@ -3,6 +3,7 @@
 	import Direct from '$lib/edit/Direct.svelte';
 	import PromptBar from '$lib/edit/PromptBar.svelte';
 	import Speech from '$lib/transcribe/Speech.svelte';
+	import { Anchor } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import {
 		applyCommand,
@@ -176,13 +177,18 @@
 
 <main class="app-shell">
 	<header class="topbar">
-		<div>
-			<p>Wisp Anchor</p>
-			<h1>Transcript to editable thought graph</h1>
+		<div class="brand">
+			<div class="brand-mark" aria-hidden="true">
+				<Anchor size={22} strokeWidth={2.35} />
+			</div>
+			<div class="brand-copy">
+				<h1>Wisp Anchor</h1>
+				<p>Transcript to editable thought graph</p>
+			</div>
 		</div>
 		<div class="metrics" aria-label="Graph metrics">
-			<span>{graphStats.nodes} nodes</span>
-			<span>{graphStats.edges} edges</span>
+			<span><strong>{graphStats.nodes}</strong> nodes</span>
+			<span><strong>{graphStats.edges}</strong> edges</span>
 		</div>
 	</header>
 
@@ -214,7 +220,7 @@
 					</dl>
 				{:else}
 					<h3>No node selected</h3>
-					<p class="quiet">Drag the graph, select a node, or apply a command.</p>
+					<p class="quiet">Selection details will appear here.</p>
 				{/if}
 			</div>
 
