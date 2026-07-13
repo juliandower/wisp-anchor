@@ -35,6 +35,7 @@ body {
 	margin: 0;
 	min-width: 320px;
 	min-height: 100vh;
+	min-height: 100dvh;
 	background: linear-gradient(180deg, #fbfcf8 0, #eef3f2 38%, #e7edf1 100%), var(--canvas);
 }
 
@@ -58,6 +59,7 @@ button {
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
 	min-height: 100vh;
+	min-height: 100dvh;
 }
 
 .topbar {
@@ -310,6 +312,14 @@ button:focus-visible {
 }
 
 @media (max-width: 560px) {
+	body {
+		scroll-padding-bottom: 124px;
+	}
+
+	.app-shell {
+		padding-bottom: calc(116px + env(safe-area-inset-bottom));
+	}
+
 	.topbar {
 		padding: 13px 14px;
 	}
@@ -326,5 +336,9 @@ button:focus-visible {
 	.metrics span {
 		flex: 1 1 120px;
 		text-align: center;
+	}
+
+	.stream {
+		display: none;
 	}
 }

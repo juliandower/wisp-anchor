@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Download, FileJson, Play, RotateCcw, WandSparkles } from '@lucide/svelte';
+	import { onMount } from 'svelte';
 	import type { ProviderChoice } from '$lib/graph/types';
 
 	type Props = {
@@ -29,6 +30,8 @@
 	}: Props = $props();
 
 	let command = $state('');
+	let commandFocused = $state(false);
+	let keyboardInset = $state(0);
 
 	const canApply = $derived(command.trim().length > 0 && !busy);
 	const preview = $derived.by(() => {
@@ -46,9 +49,45 @@
 		onCommand(command);
 		command = '';
 	}
+
+	function updateKeyboardInset() {
+		if (!commandFocused || !window.visualViewport) {
+			keyboardInset = 0;
+			return;
+		}
+
+		const viewport = window.visualViewport;
+		keyboardInset = Math.max(
+			0,
+			Math.round(window.innerHeight - viewport.height - viewport.offsetTop)
+		);
+	}
+
+	function setCommandFocus(focused: boolean) {
+		commandFocused = focused;
+		requestAnimationFrame(updateKeyboardInset);
+	}
+
+	onMount(() => {
+		const viewport = window.visualViewport;
+		if (!viewport) return;
+
+		viewport.addEventListener('resize', updateKeyboardInset);
+		viewport.addEventListener('scroll', updateKeyboardInset);
+
+		return () => {
+			viewport.removeEventListener('resize', updateKeyboardInset);
+			viewport.removeEventListener('scroll', updateKeyboardInset);
+		};
+	});
 </script>
 
-<section class="prompt-bar" aria-label="Graph controls">
+<section
+	class="prompt-bar"
+	class:command-focused={commandFocused}
+	style={`--keyboard-inset: ${keyboardInset}px`}
+	aria-label="Graph controls"
+>
 	<form class="command" onsubmit={(event) => (event.preventDefault(), submit())}>
 		<div class="command-copy">
 			<span>{preview}</span>
@@ -56,7 +95,10 @@
 				bind:value={command}
 				placeholder="merge fear and anxiety"
 				aria-label="Graph edit command"
+				enterkeyhint="done"
 				disabled={busy}
+				onfocus={() => setCommandFocus(true)}
+				onblur={() => setCommandFocus(false)}
 			/>
 		</div>
 		<button type="submit" disabled={!canApply} title="Apply command" aria-label="Apply command">
@@ -231,6 +273,50 @@
 
 		.actions {
 			flex-wrap: wrap;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.prompt-bar {
+			position: fixed;
+			z-index: 20;
+			right: 0;
+			bottom: max(var(--keyboard-inset, 0px), env(safe-area-inset-bottom));
+			left: 0;
+			gap: 8px;
+			padding: 9px 12px;
+			transition: bottom 120ms ease-out;
+		}
+
+		.command-copy {
+			grid-template-columns: 68px minmax(0, 1fr);
+		}
+
+		.command-copy span {
+			padding: 0 8px;
+		}
+
+		.actions {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scrollbar-width: none;
+		}
+
+		.actions::-webkit-scrollbar {
+			display: none;
+		}
+
+		.actions select {
+			margin-left: auto;
+		}
+
+		.status {
+			display: none;
+		}
+
+		.command-focused {
+			box-shadow: 0 -12px 30px rgb(15 23 42 / 0.12);
 		}
 	}
 </style>
