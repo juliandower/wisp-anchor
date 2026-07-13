@@ -81,4 +81,4 @@ npm run build
 
 The project is configured for Vercel through the generated SvelteKit adapter setup in `vite.config.ts`. Set the provider environment variables in Vercel, deploy the GitHub repo, then attach the custom domain after DNS is known.
 
-Live demo: pending Vercel project/domain setup.
+[Live demo](https://wisp-anchor.juliandower.com)
