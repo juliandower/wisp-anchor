@@ -2,6 +2,8 @@
 
 Wisp Anchor turns messy transcript text into an editable thought graph: paste a session, extract structured nodes and edges, then drag, merge, centralize, undo, persist, and export.
 
+## Motivation
+
 The origin story is simple: some thoughts are too wispy to survive a blank document, but too meaningful to flatten into a checklist. This app anchors them as a graph first, then lets the structure stay soft enough to edit.
 
 ## First Milestone
@@ -38,12 +40,33 @@ OLLAMA_MODEL=llama3.1
 PUBLIC_SITE_URL=http://localhost:5173
 ```
 
-## Developing
+## Quick Start
 
 ```sh
 npm install
+cp .env.example .env
 npm run dev
 ```
+
+Open the local URL printed by Vite, usually `http://localhost:5173`. The built-in mock extractor keeps the app usable without an external model provider; configure the variables in [Environment](#environment) to use OpenRouter or Ollama.
+
+## Usage
+
+1. Paste transcript text into the capture panel.
+2. Submit it to extract thoughts and relationships into a graph.
+3. Drag, merge, or centralize nodes to refine the structure.
+4. Undo changes as needed; the graph is persisted in local storage.
+5. Export the finished graph as JSON or SVG.
+
+## Contributing
+
+Fork the repository, create a focused branch, and install the dependencies:
+
+```sh
+npm install
+```
+
+Before opening a pull request, run the checks below and include a clear description of the change and how it was tested.
 
 ## Checking
 
