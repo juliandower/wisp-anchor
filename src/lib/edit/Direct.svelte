@@ -11,8 +11,10 @@
 		nodeOpacity,
 		nodeRadius,
 		nodeRoughness,
+		nodeShape,
 		nodeStroke
 	} from '$lib/graph/layout';
+	import type { NodeShape } from '$lib/graph/layout';
 	import type { GraphNode, GraphState } from '$lib/graph/types';
 
 	type Props = {
@@ -30,6 +32,7 @@
 		roughness: number;
 		opacity: number;
 		selected: boolean;
+		shape: NodeShape;
 	};
 
 	type NodeLabelLayout = {
@@ -47,6 +50,7 @@
 	let viewportTransform = $state('translate(0,0) scale(1)');
 	let tick = $state(0);
 	let controller: GraphSimulationController | null = null;
+	let textMeasureContext: CanvasRenderingContext2D | null | undefined;
 
 	const topologyKey = $derived(
 		`${graph.nodes.map((node) => node.id).join('|')}::${graph.edges
@@ -68,10 +72,11 @@
 				radius,
 				fill: nodeFill(node),
 				stroke: nodeStroke(node),
+				shape: nodeShape(node),
 				roughness: nodeRoughness(),
 				opacity: nodeOpacity(),
 				selected: selectedId === node.id,
-				label: layoutNodeLabel(node.label, radius)
+				label: layoutNodeLabel(node.label, radius, nodeShape(node))
 			};
 		});
 	});
@@ -186,7 +191,8 @@
 			if (!svg) return;
 
 			shape?.remove();
-			const nextShape = rough.svg(svg).circle(0, 0, next.radius * 2, {
+			const generator = rough.svg(svg);
+			const options = {
 				fill: next.fill,
 				fillStyle: 'solid',
 				roughness: next.roughness,
@@ -194,7 +200,66 @@
 				stroke: next.stroke,
 				strokeWidth: next.selected ? 3.2 : 1.8,
 				seed: stableSeed(next.id)
-			});
+			};
+			const r = next.radius;
+			let nextShape: SVGElement;
+
+			switch (next.shape) {
+				case 'oval':
+					nextShape = generator.ellipse(0, 0, r * 1.96, r * 1.64, options);
+					break;
+				case 'rounded-rectangle': {
+					const width = r * 1.9;
+					const height = r * 1.56;
+					const corner = Math.min(16, r * 0.25);
+					nextShape = generator.path(
+						`M ${-width / 2 + corner} ${-height / 2} H ${width / 2 - corner} Q ${width / 2} ${-height / 2} ${width / 2} ${-height / 2 + corner} V ${height / 2 - corner} Q ${width / 2} ${height / 2} ${width / 2 - corner} ${height / 2} H ${-width / 2 + corner} Q ${-width / 2} ${height / 2} ${-width / 2} ${height / 2 - corner} V ${-height / 2 + corner} Q ${-width / 2} ${-height / 2} ${-width / 2 + corner} ${-height / 2} Z`,
+						options
+					);
+					break;
+				}
+				case 'diamond':
+					nextShape = generator.polygon(
+						[
+							[0, -r * 0.98],
+							[r * 0.98, 0],
+							[0, r * 0.98],
+							[-r * 0.98, 0]
+						],
+						options
+					);
+					break;
+				case 'hexagon':
+					nextShape = generator.polygon(polygonPoints(6, r * 0.98, Math.PI / 6), options);
+					break;
+				case 'pentagon':
+					nextShape = generator.polygon(polygonPoints(5, r * 0.98, -Math.PI / 2), options);
+					break;
+				case 'octagon':
+					nextShape = generator.polygon(polygonPoints(8, r * 0.98, Math.PI / 8), options);
+					break;
+				case 'cut-corner-rectangle': {
+					const x = r * 0.92;
+					const y = r * 0.78;
+					const cut = r * 0.24;
+					nextShape = generator.polygon(
+						[
+							[-x + cut, -y],
+							[x - cut, -y],
+							[x, -y + cut],
+							[x, y - cut],
+							[x - cut, y],
+							[-x + cut, y],
+							[-x, y - cut],
+							[-x, -y + cut]
+						],
+						options
+					);
+					break;
+				}
+				default:
+					nextShape = generator.circle(0, 0, r * 2, options);
+			}
 			shape = nextShape;
 			shape.setAttribute('opacity', String(next.opacity));
 			shape.setAttribute('pointer-events', 'none');
@@ -215,41 +280,76 @@
 		return [...value].reduce((seed, char) => seed + char.charCodeAt(0), 0) || 1;
 	}
 
+	function polygonPoints(sides: number, radius: number, rotation: number): [number, number][] {
+		return Array.from({ length: sides }, (_, index) => {
+			const angle = rotation + (index / sides) * Math.PI * 2;
+			return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+		});
+	}
+
 	function truncateLabel(value: string, max = 24) {
 		if (value.length <= max) return value;
 		if (max <= 3) return value.slice(0, max);
 		return `${value.slice(0, max - 3).trimEnd()}...`;
 	}
 
-	function layoutNodeLabel(value: string, radius: number): NodeLabelLayout {
-		const fontSize = radius >= 58 ? 13 : radius >= 48 ? 12.5 : 12;
-		const maxChars = Math.max(8, Math.floor((radius * 1.62) / (fontSize * 0.54)));
-		const maxLines = radius >= 46 ? 3 : 2;
-		const lines = wrapText(value, maxChars, maxLines);
-		const lineHeight = fontSize + 3;
-		const labelHeight = (lines.length - 1) * lineHeight;
-		const metaGap = lines.length > 2 ? 15 : 17;
-		const y = -((labelHeight + metaGap) / 2) + 2;
+	function layoutNodeLabel(value: string, radius: number, shape: NodeShape): NodeLabelLayout {
+		const safeArea = nodeTextArea(radius, shape);
+		const candidates = [13, 12.5, 12, 11.5, 11, 10.5, 10];
+		let fontSize = candidates.at(-1) ?? 10;
+		let lineHeight = fontSize + 3;
+		let lines = wrapText(value, safeArea.width, fontSize, safeArea.maxLines);
+
+		for (const candidate of candidates) {
+			const candidateLineHeight = candidate + 3;
+			const candidateLines = wrapText(value, safeArea.width, candidate, safeArea.maxLines);
+			const contentHeight =
+				candidate + (candidateLines.length - 1) * candidateLineHeight + 16 + 9.5;
+			if (contentHeight > safeArea.height) continue;
+
+			fontSize = candidate;
+			lineHeight = candidateLineHeight;
+			lines = candidateLines;
+			break;
+		}
+
+		const labelSpan = (lines.length - 1) * lineHeight;
+		const y = -(labelSpan + 16) / 2;
+
+		return { lines, fontSize, lineHeight, y, metaY: y + labelSpan + 16 };
+	}
+
+	function nodeTextArea(radius: number, shape: NodeShape) {
+		const dimensions: Record<NodeShape, [number, number]> = {
+			circle: [1.58, 1.34],
+			oval: [1.56, 1.18],
+			'rounded-rectangle': [1.6, 1.2],
+			diamond: [1.05, 1.05],
+			hexagon: [1.46, 1.26],
+			pentagon: [1.3, 1.08],
+			octagon: [1.4, 1.28],
+			'cut-corner-rectangle': [1.5, 1.24]
+		};
+		const [width, height] = dimensions[shape];
+		const safeHeight = radius * height;
 
 		return {
-			lines,
-			fontSize,
-			lineHeight,
-			y,
-			metaY: y + labelHeight + metaGap
+			width: radius * width,
+			height: safeHeight,
+			maxLines: Math.max(2, Math.min(4, Math.floor((safeHeight - 22) / 13)))
 		};
 	}
 
-	function wrapText(value: string, maxChars: number, maxLines: number) {
+	function wrapText(value: string, maxWidth: number, fontSize: number, maxLines: number) {
 		const words = value.trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
 		const lines: string[] = [];
 		let current = '';
 
 		for (const word of words) {
-			const safeWord = word.length > maxChars ? truncateLabel(word, maxChars) : word;
+			const safeWord = fitToWidth(word, maxWidth, fontSize);
 			const next = current ? `${current} ${safeWord}` : safeWord;
 
-			if (next.length <= maxChars) {
+			if (measureText(next, fontSize) <= maxWidth) {
 				current = next;
 				continue;
 			}
@@ -263,8 +363,41 @@
 		if (lines.length <= maxLines) return lines;
 
 		const visible = lines.slice(0, maxLines);
-		visible[maxLines - 1] = truncateLabel(lines.slice(maxLines - 1).join(' '), maxChars);
+		visible[maxLines - 1] = fitToWidth(lines.slice(maxLines - 1).join(' '), maxWidth, fontSize);
 		return visible;
+	}
+
+	function fitToWidth(value: string, maxWidth: number, fontSize: number) {
+		if (measureText(value, fontSize) <= maxWidth) return value;
+		let low = 0;
+		let high = value.length;
+
+		while (low < high) {
+			const middle = Math.ceil((low + high) / 2);
+			const candidate = `${value.slice(0, middle).trimEnd()}…`;
+			if (measureText(candidate, fontSize) <= maxWidth) low = middle;
+			else high = middle - 1;
+		}
+
+		return `${value.slice(0, low).trimEnd()}…`;
+	}
+
+	function measureText(value: string, fontSize: number) {
+		if (typeof document !== 'undefined') {
+			if (textMeasureContext === undefined) {
+				textMeasureContext = document.createElement('canvas').getContext('2d');
+			}
+			if (textMeasureContext) {
+				textMeasureContext.font = `740 ${fontSize}px Inter, ui-sans-serif, system-ui, sans-serif`;
+				return textMeasureContext.measureText(value).width;
+			}
+		}
+
+		return [...value].reduce((width, character) => {
+			if (/[MW@#%]/.test(character)) return width + fontSize * 0.82;
+			if (/[ilI1.,'|]/.test(character)) return width + fontSize * 0.3;
+			return width + fontSize * 0.56;
+		}, 0);
 	}
 
 	function edgeGeometry(edge: { source: GraphNode; target: GraphNode }) {
@@ -366,7 +499,8 @@
 						stroke: item.stroke,
 						roughness: item.roughness,
 						opacity: item.opacity,
-						selected: item.selected
+						selected: item.selected,
+						shape: item.shape
 					}}
 					onclick={(event) => {
 						event.stopPropagation();

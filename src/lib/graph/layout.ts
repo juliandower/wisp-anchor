@@ -26,11 +26,33 @@ export const nodePalette: Record<NodeType, { fill: string; stroke: string }> = {
 	constraint: { fill: '#f1f5f9', stroke: '#475569' }
 };
 
+export type NodeShape =
+	| 'circle'
+	| 'oval'
+	| 'rounded-rectangle'
+	| 'diamond'
+	| 'hexagon'
+	| 'pentagon'
+	| 'octagon'
+	| 'cut-corner-rectangle';
+
+export const nodeShapes: Record<NodeType, NodeShape> = {
+	idea: 'circle',
+	feeling: 'oval',
+	task: 'rounded-rectangle',
+	risk: 'diamond',
+	person: 'hexagon',
+	place: 'pentagon',
+	question: 'octagon',
+	constraint: 'cut-corner-rectangle'
+};
+
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 export function nodeRadius(node: Pick<GraphNode, 'importance' | 'label'>) {
 	const importanceRadius = 20 + clamp(node.importance, 1, 10) * 3.8;
-	const labelRadius = 34 + Math.min(34, Math.max(0, node.label.length - 10) * 1.15);
+	const labelLength = node.label.trim().replace(/\s+/g, ' ').length;
+	const labelRadius = 34 + Math.min(48, Math.sqrt(Math.max(0, labelLength - 8)) * 5.2);
 	return Math.round(Math.max(importanceRadius, labelRadius));
 }
 
@@ -48,6 +70,10 @@ export function nodeStroke(node: Pick<GraphNode, 'type'>) {
 
 export function nodeFill(node: Pick<GraphNode, 'type'>) {
 	return nodePalette[node.type]?.fill ?? nodePalette.idea.fill;
+}
+
+export function nodeShape(node: Pick<GraphNode, 'type'>) {
+	return nodeShapes[node.type] ?? nodeShapes.idea;
 }
 
 export function edgeWidth(edge: Pick<GraphEdge, 'strength'>) {
