@@ -154,9 +154,10 @@
 		grid-template-columns: minmax(260px, 1fr) auto minmax(140px, 0.24fr);
 		gap: 12px;
 		align-items: center;
-		padding: 11px 16px 12px;
-		border-top: 1px solid #d6dee8;
-		background: rgb(253 254 250 / 0.97);
+		padding: 12px 20px 14px;
+		border-top: 1px solid #d8d4c9;
+		background: rgb(250 248 241 / 0.92);
+		backdrop-filter: blur(18px);
 		box-shadow: 0 -8px 24px rgb(15 23 42 / 0.05);
 	}
 
@@ -173,15 +174,15 @@
 		align-items: center;
 		width: 100%;
 		overflow: hidden;
-		border: 1px solid #d6dee8;
-		border-radius: 8px;
-		background: #ffffff;
+		border: 1px solid #d8d4c9;
+		border-radius: 12px 12px 12px 4px;
+		background: #fffdf7;
 		box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
 	}
 
 	.command-copy span {
 		padding: 0 10px;
-		color: #607086;
+		color: #697573;
 		font-size: 11px;
 		font-weight: 760;
 		letter-spacing: 0;
@@ -193,7 +194,7 @@
 		min-width: 0;
 		border: 0;
 		background: transparent;
-		color: #162033;
+		color: #202b2a;
 		font: inherit;
 		outline: none;
 	}
@@ -207,9 +208,9 @@
 	select {
 		height: 40px;
 		padding: 0 28px 0 10px;
-		border: 1px solid #d6dee8;
-		border-radius: 8px;
-		background: #ffffff;
+		border: 1px solid #d8d4c9;
+		border-radius: 12px;
+		background: #fffdf7;
 		box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
 	}
 
@@ -218,10 +219,10 @@
 		width: 40px;
 		height: 40px;
 		place-items: center;
-		border: 1px solid #d6dee8;
-		border-radius: 8px;
-		background: #ffffff;
-		color: #162033;
+		border: 1px solid #d8d4c9;
+		border-radius: 12px;
+		background: #fffdf7;
+		color: #202b2a;
 		box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
 		transition:
 			border-color 140ms ease,
@@ -231,20 +232,20 @@
 	}
 
 	button:hover:not(:disabled) {
-		border-color: #0f766e;
-		color: #0f766e;
+		border-color: #267267;
+		color: #267267;
 		transform: translateY(-1px);
 	}
 
 	.extract-button {
-		border-color: #115e59;
-		background: #115e59;
+		border-color: #164d46;
+		background: #164d46;
 		color: #ffffff;
 	}
 
 	.extract-button:hover:not(:disabled) {
-		border-color: #0f766e;
-		background: #0f766e;
+		border-color: #267267;
+		background: #267267;
 		color: #ffffff;
 	}
 
@@ -258,7 +259,7 @@
 	.status {
 		margin: 0;
 		overflow: hidden;
-		color: #607086;
+		color: #697573;
 		font-size: 12px;
 		font-weight: 650;
 		text-overflow: ellipsis;

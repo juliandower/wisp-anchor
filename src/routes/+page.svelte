@@ -3,7 +3,7 @@
 	import Direct from '$lib/edit/Direct.svelte';
 	import PromptBar from '$lib/edit/PromptBar.svelte';
 	import Speech from '$lib/transcribe/Speech.svelte';
-	import { Anchor } from '@lucide/svelte';
+	import { Anchor, Move, Sparkles } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import {
 		applyCommand,
@@ -168,27 +168,36 @@
 </script>
 
 <svelte:head>
-	<title>Wisp Anchor</title>
+	<title>Wisp Anchor — Turn the noise into a map</title>
 	<meta
 		name="description"
-		content="A Svelte 5 thought graph for turning transcripts into editable anchors."
+		content="Turn transcripts and scattered thoughts into an editable visual map."
 	/>
 </svelte:head>
 
 <main class="app-shell">
 	<header class="topbar">
-		<div class="brand">
-			<div class="brand-mark" aria-hidden="true">
-				<Anchor size={22} strokeWidth={2.35} />
+		<div class="masthead">
+			<div class="brand" aria-label="Wisp Anchor">
+				<div class="brand-mark" aria-hidden="true">
+					<Anchor size={21} strokeWidth={2.15} />
+				</div>
+				<div class="brand-copy">
+					<p>Wisp</p>
+					<h1>Anchor</h1>
+				</div>
 			</div>
-			<div class="brand-copy">
-				<h1>Wisp Anchor</h1>
-				<p>Transcript to editable thought graph</p>
+			<div class="title-copy">
+				<p class="eyebrow"><Sparkles size={13} /> Thought mapping studio</p>
+				<h2>Turn the noise <em>into a map.</em></h2>
 			</div>
 		</div>
-		<div class="metrics" aria-label="Graph metrics">
-			<span><strong>{graphStats.nodes}</strong> nodes</span>
-			<span><strong>{graphStats.edges}</strong> edges</span>
+		<div class="topbar-meta">
+			<p class="save-state"><span aria-hidden="true"></span> Saved locally</p>
+			<div class="metrics" aria-label="Graph metrics">
+				<span><strong>{graphStats.nodes}</strong> thoughts</span>
+				<span><strong>{graphStats.edges}</strong> links</span>
+			</div>
 		</div>
 	</header>
 
@@ -196,16 +205,21 @@
 		<aside class="input-panel" aria-label="Transcript input">
 			<div class="panel-header">
 				<div>
-					<p>source</p>
-					<h2>Capture</h2>
+					<p>01 / Capture</p>
+					<h2>Start with the messy version.</h2>
 				</div>
 				<Speech onTranscript={appendTranscript} disabled={busy} />
 			</div>
 
-			<textarea bind:value={sourceText} disabled={busy} aria-label="Transcript text"></textarea>
+			<textarea
+				bind:value={sourceText}
+				disabled={busy}
+				aria-label="Transcript text"
+				placeholder="Paste a transcript, a voice note, or the thoughts circling in your head…"
+			></textarea>
 
 			<div class="node-detail">
-				<p>selection</p>
+				<p>Selected thought</p>
 				{#if selectedNode}
 					<h3>{selectedNode.label}</h3>
 					<dl>
@@ -219,8 +233,8 @@
 						</div>
 					</dl>
 				{:else}
-					<h3>No node selected</h3>
-					<p class="quiet">Selection details will appear here.</p>
+					<h3>Nothing selected yet</h3>
+					<p class="quiet">Choose a thought on the map to see what it holds.</p>
 				{/if}
 			</div>
 
@@ -230,12 +244,21 @@
 		</aside>
 
 		<section class="graph-panel" aria-label="Graph editor">
-			<Direct
-				{graph}
-				{selectedId}
-				onSelect={(id) => (selectedId = id)}
-				onNodeMoved={markNodeMoved}
-			/>
+			<div class="canvas-header">
+				<div>
+					<p>02 / Organize</p>
+					<h2>Your thought map</h2>
+				</div>
+				<p class="canvas-hint"><Move size={14} /> Drag to arrange · scroll to zoom</p>
+			</div>
+			<div class="canvas-body">
+				<Direct
+					{graph}
+					{selectedId}
+					onSelect={(id) => (selectedId = id)}
+					onNodeMoved={markNodeMoved}
+				/>
+			</div>
 		</section>
 	</section>
 

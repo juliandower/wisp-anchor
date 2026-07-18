@@ -147,7 +147,7 @@
 		align-items: center;
 		gap: 8px;
 		min-width: 0;
-		color: #607086;
+		color: #697573;
 		font-size: 12px;
 		font-weight: 700;
 	}
@@ -157,10 +157,10 @@
 		width: 38px;
 		height: 38px;
 		place-items: center;
-		border: 1px solid #d6dee8;
-		border-radius: 8px;
-		background: #ffffff;
-		color: #162033;
+		border: 1px solid #d8d4c9;
+		border-radius: 12px 12px 12px 4px;
+		background: #fffdf7;
+		color: #202b2a;
 		box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
 		transition:
 			border-color 140ms ease,
@@ -178,5 +178,11 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	@media (max-width: 560px) {
+		span {
+			display: none;
+		}
 	}
 </style>

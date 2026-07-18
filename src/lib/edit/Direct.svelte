@@ -441,11 +441,15 @@
 	aria-label="Editable thought graph"
 >
 	<defs>
-		<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-			<path d="M 32 0 L 0 0 0 32" fill="none" stroke="#d8e1e6" stroke-width="1" opacity="0.46" />
+		<radialGradient id="canvas-wash" cx="18%" cy="10%" r="90%">
+			<stop offset="0%" stop-color="#fbf6e9" />
+			<stop offset="100%" stop-color="#fffdf7" />
+		</radialGradient>
+		<pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+			<circle cx="1" cy="1" r="1" fill="#c8c9be" opacity="0.42" />
 		</pattern>
 	</defs>
-	<rect width={canvasSize.width} height={canvasSize.height} fill="#fffef8" />
+	<rect width={canvasSize.width} height={canvasSize.height} fill="url(#canvas-wash)" />
 	<rect
 		class="background-hit"
 		width={canvasSize.width}
@@ -540,7 +544,7 @@
 		height: 100%;
 		min-height: 520px;
 		border: 0;
-		background: #fffef8;
+		background: #fffdf7;
 		touch-action: none;
 	}
 
@@ -558,21 +562,21 @@
 	}
 
 	.node-label {
-		fill: #162033;
+		fill: #202b2a;
 		font-weight: 740;
 		paint-order: stroke;
 		pointer-events: none;
-		stroke: rgb(255 254 248 / 0.76);
+		stroke: rgb(255 253 247 / 0.76);
 		stroke-linejoin: round;
 		stroke-width: 3px;
 	}
 
 	.node.selected .node-label {
-		fill: #0f3f3b;
+		fill: #164d46;
 	}
 
 	.node-meta {
-		fill: #607086;
+		fill: #697573;
 		font-size: 9.5px;
 		font-weight: 650;
 		letter-spacing: 0;
@@ -581,12 +585,12 @@
 	}
 
 	.edge-label {
-		fill: #64748b;
+		fill: #697573;
 		font-size: 10px;
 		font-weight: 650;
 		letter-spacing: 0;
 		paint-order: stroke;
-		stroke: #fffef8;
+		stroke: #fffdf7;
 		stroke-width: 5px;
 		pointer-events: none;
 	}
