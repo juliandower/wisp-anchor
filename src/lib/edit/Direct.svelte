@@ -7,6 +7,7 @@
 		canvasSize,
 		edgeOpacity,
 		edgeWidth,
+		layoutNodeLabel,
 		nodeFill,
 		nodeOpacity,
 		nodeRadius,
@@ -35,14 +36,6 @@
 		shape: NodeShape;
 	};
 
-	type NodeLabelLayout = {
-		lines: string[];
-		fontSize: number;
-		lineHeight: number;
-		y: number;
-		metaY: number;
-	};
-
 	let { graph, selectedId, onSelect = () => {}, onNodeMoved = () => {} }: Props = $props();
 
 	let svgElement: SVGSVGElement | null = $state(null);
@@ -50,7 +43,6 @@
 	let viewportTransform = $state('translate(0,0) scale(1)');
 	let tick = $state(0);
 	let controller: GraphSimulationController | null = null;
-	let textMeasureContext: CanvasRenderingContext2D | null | undefined;
 
 	const topologyKey = $derived(
 		`${graph.nodes.map((node) => node.id).join('|')}::${graph.edges
@@ -291,113 +283,6 @@
 		if (value.length <= max) return value;
 		if (max <= 3) return value.slice(0, max);
 		return `${value.slice(0, max - 3).trimEnd()}...`;
-	}
-
-	function layoutNodeLabel(value: string, radius: number, shape: NodeShape): NodeLabelLayout {
-		const safeArea = nodeTextArea(radius, shape);
-		const candidates = [13, 12.5, 12, 11.5, 11, 10.5, 10];
-		let fontSize = candidates.at(-1) ?? 10;
-		let lineHeight = fontSize + 3;
-		let lines = wrapText(value, safeArea.width, fontSize, safeArea.maxLines);
-
-		for (const candidate of candidates) {
-			const candidateLineHeight = candidate + 3;
-			const candidateLines = wrapText(value, safeArea.width, candidate, safeArea.maxLines);
-			const contentHeight =
-				candidate + (candidateLines.length - 1) * candidateLineHeight + 16 + 9.5;
-			if (contentHeight > safeArea.height) continue;
-
-			fontSize = candidate;
-			lineHeight = candidateLineHeight;
-			lines = candidateLines;
-			break;
-		}
-
-		const labelSpan = (lines.length - 1) * lineHeight;
-		const y = -(labelSpan + 16) / 2;
-
-		return { lines, fontSize, lineHeight, y, metaY: y + labelSpan + 16 };
-	}
-
-	function nodeTextArea(radius: number, shape: NodeShape) {
-		const dimensions: Record<NodeShape, [number, number]> = {
-			circle: [1.58, 1.34],
-			oval: [1.56, 1.18],
-			'rounded-rectangle': [1.6, 1.2],
-			diamond: [1.05, 1.05],
-			hexagon: [1.46, 1.26],
-			pentagon: [1.3, 1.08],
-			octagon: [1.4, 1.28],
-			'cut-corner-rectangle': [1.5, 1.24]
-		};
-		const [width, height] = dimensions[shape];
-		const safeHeight = radius * height;
-
-		return {
-			width: radius * width,
-			height: safeHeight,
-			maxLines: Math.max(2, Math.min(4, Math.floor((safeHeight - 22) / 13)))
-		};
-	}
-
-	function wrapText(value: string, maxWidth: number, fontSize: number, maxLines: number) {
-		const words = value.trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
-		const lines: string[] = [];
-		let current = '';
-
-		for (const word of words) {
-			const safeWord = fitToWidth(word, maxWidth, fontSize);
-			const next = current ? `${current} ${safeWord}` : safeWord;
-
-			if (measureText(next, fontSize) <= maxWidth) {
-				current = next;
-				continue;
-			}
-
-			if (current) lines.push(current);
-			current = safeWord;
-		}
-
-		if (current) lines.push(current);
-		if (!lines.length) lines.push('Untitled');
-		if (lines.length <= maxLines) return lines;
-
-		const visible = lines.slice(0, maxLines);
-		visible[maxLines - 1] = fitToWidth(lines.slice(maxLines - 1).join(' '), maxWidth, fontSize);
-		return visible;
-	}
-
-	function fitToWidth(value: string, maxWidth: number, fontSize: number) {
-		if (measureText(value, fontSize) <= maxWidth) return value;
-		let low = 0;
-		let high = value.length;
-
-		while (low < high) {
-			const middle = Math.ceil((low + high) / 2);
-			const candidate = `${value.slice(0, middle).trimEnd()}…`;
-			if (measureText(candidate, fontSize) <= maxWidth) low = middle;
-			else high = middle - 1;
-		}
-
-		return `${value.slice(0, low).trimEnd()}…`;
-	}
-
-	function measureText(value: string, fontSize: number) {
-		if (typeof document !== 'undefined') {
-			if (textMeasureContext === undefined) {
-				textMeasureContext = document.createElement('canvas').getContext('2d');
-			}
-			if (textMeasureContext) {
-				textMeasureContext.font = `740 ${fontSize}px Inter, ui-sans-serif, system-ui, sans-serif`;
-				return textMeasureContext.measureText(value).width;
-			}
-		}
-
-		return [...value].reduce((width, character) => {
-			if (/[MW@#%]/.test(character)) return width + fontSize * 0.82;
-			if (/[ilI1.,'|]/.test(character)) return width + fontSize * 0.3;
-			return width + fontSize * 0.56;
-		}, 0);
 	}
 
 	function edgeGeometry(edge: { source: GraphNode; target: GraphNode }) {
