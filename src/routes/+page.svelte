@@ -3,7 +3,7 @@
 	import Direct from '$lib/edit/Direct.svelte';
 	import PromptBar from '$lib/edit/PromptBar.svelte';
 	import Speech from '$lib/transcribe/Speech.svelte';
-	import { Anchor, Move, Sparkles } from '@lucide/svelte';
+	import { Anchor, Move } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import {
 		applyCommand,
@@ -168,7 +168,7 @@
 </script>
 
 <svelte:head>
-	<title>Wisp Anchor — Turn the noise into a map</title>
+	<title>Wisp Anchor — Thought mapping</title>
 	<meta
 		name="description"
 		content="Turn transcripts and scattered thoughts into an editable visual map."
@@ -177,20 +177,11 @@
 
 <main class="app-shell">
 	<header class="topbar">
-		<div class="masthead">
-			<div class="brand" aria-label="Wisp Anchor">
-				<div class="brand-mark" aria-hidden="true">
-					<Anchor size={21} strokeWidth={2.15} />
-				</div>
-				<div class="brand-copy">
-					<p>Wisp</p>
-					<h1>Anchor</h1>
-				</div>
+		<div class="brand">
+			<div class="brand-mark" aria-hidden="true">
+				<Anchor size={21} strokeWidth={2.15} />
 			</div>
-			<div class="title-copy">
-				<p class="eyebrow"><Sparkles size={13} /> Thought mapping studio</p>
-				<h2>Turn the noise <em>into a map.</em></h2>
-			</div>
+			<h1>Wisp Anchor</h1>
 		</div>
 		<div class="topbar-meta">
 			<p class="save-state"><span aria-hidden="true"></span> Saved locally</p>
@@ -204,10 +195,7 @@
 	<section class="workspace">
 		<aside class="input-panel" aria-label="Transcript input">
 			<div class="panel-header">
-				<div>
-					<p>01 / Capture</p>
-					<h2>Start with the messy version.</h2>
-				</div>
+				<h2>Transcript</h2>
 				<Speech onTranscript={appendTranscript} disabled={busy} />
 			</div>
 
@@ -215,12 +203,11 @@
 				bind:value={sourceText}
 				disabled={busy}
 				aria-label="Transcript text"
-				placeholder="Paste a transcript, a voice note, or the thoughts circling in your head…"
+				placeholder="Type your thoughts or paste a transcript…"
 			></textarea>
 
-			<div class="node-detail">
-				<p>Selected thought</p>
-				{#if selectedNode}
+			{#if selectedNode}
+				<div class="node-detail">
 					<h3>{selectedNode.label}</h3>
 					<dl>
 						<div>
@@ -232,11 +219,8 @@
 							<dd>{selectedNode.importance}/10</dd>
 						</div>
 					</dl>
-				{:else}
-					<h3>Nothing selected yet</h3>
-					<p class="quiet">Choose a thought on the map to see what it holds.</p>
-				{/if}
-			</div>
+				</div>
+			{/if}
 
 			{#if streamText}
 				<pre class="stream">{streamText}</pre>
@@ -245,10 +229,7 @@
 
 		<section class="graph-panel" aria-label="Graph editor">
 			<div class="canvas-header">
-				<div>
-					<p>02 / Organize</p>
-					<h2>Your thought map</h2>
-				</div>
+				<h2>Your thought map</h2>
 				<p class="canvas-hint"><Move size={14} /> Drag to arrange · scroll to zoom</p>
 			</div>
 			<div class="canvas-body">
