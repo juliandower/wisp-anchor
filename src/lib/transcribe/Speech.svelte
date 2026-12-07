@@ -106,7 +106,7 @@
 	function isTypingTarget(target: EventTarget | null) {
 		if (!(target instanceof HTMLElement)) return false;
 		const tag = target.tagName.toLowerCase();
-		return tag === 'input' || tag === 'textarea' || target.isContentEditable;
+		return ['input', 'textarea', 'button', 'select'].includes(tag) || target.isContentEditable;
 	}
 
 	function start() {
@@ -131,6 +131,20 @@
 		onpointerdown={start}
 		onpointerup={stop}
 		onpointerleave={stop}
+		onpointercancel={stop}
+		onblur={stop}
+		onkeydown={(event) => {
+			if (event.key === ' ' || event.key === 'Enter') {
+				event.preventDefault();
+				if (!event.repeat) start();
+			}
+		}}
+		onkeyup={(event) => {
+			if (event.key === ' ' || event.key === 'Enter') {
+				event.preventDefault();
+				stop();
+			}
+		}}
 	>
 		{#if active}
 			<Square size={17} />

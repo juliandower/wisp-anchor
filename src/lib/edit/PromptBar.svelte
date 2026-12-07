@@ -34,16 +34,6 @@
 	let keyboardInset = $state(0);
 
 	const canApply = $derived(command.trim().length > 0 && !busy);
-	const preview = $derived.by(() => {
-		const value = command.trim();
-		if (!value) return 'ready';
-		if (/^merge\s+.+\s+(and|with)\s+.+/i.test(value)) return 'merge';
-		if (/^make\s+.+\s+central$/i.test(value)) return 'centrality';
-		if (/^connect\s+.+\s+to\s+.+/i.test(value)) return 'edge';
-		if (/^rename\s+.+\s+to\s+.+/i.test(value)) return 'rename';
-		return 'edit';
-	});
-
 	function submit() {
 		if (!canApply) return;
 		onCommand(command);
@@ -90,10 +80,9 @@
 >
 	<form class="command" onsubmit={(event) => (event.preventDefault(), submit())}>
 		<div class="command-copy">
-			<span>{preview}</span>
 			<input
 				bind:value={command}
-				placeholder="merge fear and anxiety"
+				placeholder="e.g. rename prototype to demo"
 				aria-label="Graph edit command"
 				enterkeyhint="done"
 				disabled={busy}
@@ -145,7 +134,7 @@
 		</select>
 	</div>
 
-	<p class="status">{status}</p>
+	<p class="status" role="status" aria-live="polite">{status}</p>
 </section>
 
 <style>
@@ -169,24 +158,13 @@
 	}
 
 	.command-copy {
-		display: grid;
-		grid-template-columns: 86px minmax(0, 1fr);
-		align-items: center;
-		width: 100%;
+		flex: 1;
+		min-width: 0;
 		overflow: hidden;
 		border: 1px solid #d8d4c9;
 		border-radius: 12px 12px 12px 4px;
 		background: #fffdf7;
 		box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
-	}
-
-	.command-copy span {
-		padding: 0 10px;
-		color: #697573;
-		font-size: 11px;
-		font-weight: 760;
-		letter-spacing: 0;
-		text-transform: uppercase;
 	}
 
 	input,
@@ -199,10 +177,19 @@
 		outline: none;
 	}
 
+	.command-copy:focus-within {
+		outline: 2px solid #267267;
+		outline-offset: 2px;
+	}
+
 	input {
+		width: 100%;
 		height: 38px;
 		padding: 0 10px;
-		border-left: 1px solid #e2e8f0;
+	}
+
+	input::placeholder {
+		color: #68746c;
 	}
 
 	select {
@@ -258,12 +245,10 @@
 
 	.status {
 		margin: 0;
-		overflow: hidden;
 		color: #697573;
 		font-size: 12px;
 		font-weight: 650;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 		padding: 0 2px;
 	}
 
@@ -289,14 +274,6 @@
 			transition: bottom 120ms ease-out;
 		}
 
-		.command-copy {
-			grid-template-columns: 68px minmax(0, 1fr);
-		}
-
-		.command-copy span {
-			padding: 0 8px;
-		}
-
 		.actions {
 			flex-wrap: nowrap;
 			overflow-x: auto;
@@ -313,7 +290,7 @@
 		}
 
 		.status {
-			display: none;
+			font-size: 11px;
 		}
 
 		.command-focused {

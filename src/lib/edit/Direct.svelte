@@ -442,6 +442,12 @@
 		outline: none;
 	}
 
+	.node:focus-visible circle {
+		stroke: #164d46;
+		stroke-width: 3px;
+		stroke-dasharray: 4 3;
+	}
+
 	.node:active {
 		cursor: grabbing;
 	}
